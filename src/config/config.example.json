@@ -1,0 +1,19 @@
+{
+  "localImportRoot": "/Users/operator/FlyVideoImports",
+  "driveRootFolder": "https://drive.google.com/drive/folders/your-folder-id",
+  "timezone": "America/Sao_Paulo",
+  "googleAuth": {
+    "mode": "oauth",
+    "profile": "dropzone",
+    "clientCredentialsPath": "/Users/operator/.config/fly-video/google-oauth-client.json",
+    "tokenPath": "/Users/operator/.config/fly-video/dropzone-oauth-token.json"
+  },
+  "ffmpegPath": "ffmpeg",
+  "statePath": "/Users/operator/FlyVideoImports/.fly-video-state.json",
+  "watcher": {
+    "mountRoots": ["/Volumes"],
+    "debounceMs": 1500,
+    "stabilityMs": 2000,
+    "pollIntervalMs": 250
+  }
+}

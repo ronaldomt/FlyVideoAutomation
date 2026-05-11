@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+config.json
+.fly-video-state.json
+.fly-video-state.json.tmp
+*-oauth-token.json
+oauth-token.json
+token.json
+google-oauth-client.json
+google-service-account.json

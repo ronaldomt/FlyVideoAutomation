@@ -1,0 +1,33 @@
+{
+  "name": "fly-video-automation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "fly-video": "./dist/src/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/cli/index.js",
+    "doctor": "npm run build --silent && node dist/src/cli/index.js doctor",
+    "prestart": "npm run build --silent",
+    "dev": "tsx src/cli/index.ts"
+  },
+  "dependencies": {
+    "chokidar": "^4.0.3",
+    "google-auth-library": "^10.5.0",
+    "googleapis": "^166.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.8"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
