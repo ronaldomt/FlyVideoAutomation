@@ -14,11 +14,25 @@ export class DriveUploader {
     return { jobFolderId: jobFolder.id, uploadedFileIds };
   }
 
-  private async uploadDirectoryContents(localDir: string, driveParentId: string, uploadedFileIds: string[]): Promise<void> {
+  async uploadDirectoryToFolder(localDir: string, driveFolderId: string): Promise<string[]> {
+    const uploadedFileIds: string[] = [];
+    await this.uploadDirectoryContents(localDir, driveFolderId, uploadedFileIds, false);
+    return uploadedFileIds;
+  }
+
+  async uploadCustomerMedia(localPhotosPath: string, localVideosPath: string, photosFolderId: string, videosFolderId: string): Promise<string[]> {
+    return [
+      ...await this.uploadDirectoryToFolder(localPhotosPath, photosFolderId),
+      ...await this.uploadDirectoryToFolder(localVideosPath, videosFolderId)
+    ];
+  }
+
+  private async uploadDirectoryContents(localDir: string, driveParentId: string, uploadedFileIds: string[], createChildFolders = true): Promise<void> {
     const entries = await readdir(localDir, { withFileTypes: true });
     for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
       const fullPath = path.join(localDir, entry.name);
       if (entry.isDirectory()) {
+        if (!createChildFolders) continue;
         const folder = await this.client.createFolder(entry.name, driveParentId);
         if (!folder.id) throw new Error(`Drive did not return folder id for ${entry.name}`);
         await this.uploadDirectoryContents(fullPath, folder.id, uploadedFileIds);

@@ -1,12 +1,15 @@
 import chokidar, { type FSWatcher } from 'chokidar';
-import { WatchCoordinator } from '../watcher.js';
 import type { Logger } from '../../logging/logger.js';
 
 export interface MacWatcherHandle {
   close(): Promise<void>;
 }
 
-export function createMacMountWatcher(paths: string[], coordinator: WatchCoordinator, stabilityMs: number, pollIntervalMs: number, logger?: Logger): MacWatcherHandle {
+export interface MountWatchTrigger {
+  triggerScan(): void;
+}
+
+export function createMacMountWatcher(paths: string[], coordinator: MountWatchTrigger, stabilityMs: number, pollIntervalMs: number, logger?: Logger): MacWatcherHandle {
   const watcher: FSWatcher = chokidar.watch(paths, {
     ignoreInitial: false,
     depth: 0,

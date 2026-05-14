@@ -25,4 +25,33 @@ describe('WatchCoordinator', () => {
     resolve();
     await Promise.all([first, second]);
   });
+
+  it('passes prepared customer options before processing a single source', async () => {
+    let customerName = '';
+    const source = { id: 'card', label: 'card', rootPath: '/card', mediaFolders: [], videos: [] };
+    const coordinator = new WatchCoordinator({
+      detector: { detectSources: async () => ({ kind: 'one', sources: [source], issues: [] }) } as any,
+      processor: { processSource: async (_source: any, options: any) => { customerName = options.customer.customerName; return null; } } as any,
+      prepareProcessOptions: async () => ({ customer: { customerName: 'Maria Silva', customerFolderName: 'TD_Maria Silva', operatingDate: '2026-05-11T12:00:00Z' }, localJobPath: '/tmp/TD_Maria Silva' }),
+      debounceMs: 1
+    });
+    await coordinator.scanNow();
+    expect(customerName).toBe('Maria Silva');
+  });
+
+  it('does not process when customer preparation returns null', async () => {
+    let processed = 0;
+    const logger = new MemoryLogger();
+    const source = { id: 'card', label: 'card', rootPath: '/card', mediaFolders: [], videos: [] };
+    const coordinator = new WatchCoordinator({
+      detector: { detectSources: async () => ({ kind: 'one', sources: [source], issues: [] }) } as any,
+      processor: { processSource: async () => { processed += 1; return null; } } as any,
+      prepareProcessOptions: async () => null,
+      debounceMs: 1,
+      logger
+    });
+    await coordinator.scanNow();
+    expect(processed).toBe(0);
+    expect(logger.contains('warn', 'Customer selection cancelled')).toBe(true);
+  });
 });

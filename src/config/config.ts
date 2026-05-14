@@ -21,6 +21,15 @@ export interface WatcherConfig {
   pollIntervalMs: number;
 }
 
+export interface CalendarConfig {
+  calendarId: string;
+}
+
+export interface UploadLogConfig {
+  localPath: string;
+  driveFileName: string;
+}
+
 export interface AppConfig {
   configPath?: string;
   localImportRoot: string;
@@ -31,6 +40,8 @@ export interface AppConfig {
   ffmpegPath: string;
   statePath: string;
   watcher: WatcherConfig;
+  calendar: CalendarConfig;
+  uploadLog: UploadLogConfig;
 }
 
 export class ConfigError extends Error {
@@ -62,6 +73,14 @@ export function defaultOAuthTokenPath(profile = 'default'): string {
   return path.join(os.homedir(), '.config', 'fly-video', `${profile}-oauth-token.json`);
 }
 
+export function defaultStatePath(localImportRoot: string): string {
+  return path.join(localImportRoot, '.fly-video-state.json');
+}
+
+export function defaultUploadLogLocalPath(localImportRoot: string): string {
+  return path.join(localImportRoot, 'fly-video-upload-log.csv');
+}
+
 export function normalizeConfig(raw: unknown, configPath?: string): AppConfig {
   const data = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
   const driveRootFolder = stringField(data, 'driveRootFolder');
@@ -71,7 +90,10 @@ export function normalizeConfig(raw: unknown, configPath?: string): AppConfig {
   const timezone = stringField(data, 'timezone') || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   const googleAuthRaw = objectField(data, 'googleAuth');
   const watcherRaw = objectField(data, 'watcher');
-  const statePath = stringField(data, 'statePath') || (localImportRoot ? path.join(localImportRoot, '.fly-video-state.json') : '.fly-video-state.json');
+  const calendarRaw = objectField(data, 'calendar');
+  const uploadLogRaw = objectField(data, 'uploadLog');
+  const statePath = stringField(data, 'statePath') || (localImportRoot ? defaultStatePath(localImportRoot) : '.fly-video-state.json');
+  const uploadLogLocalPath = stringField(uploadLogRaw, 'localPath') || (localImportRoot ? defaultUploadLogLocalPath(localImportRoot) : 'fly-video-upload-log.csv');
 
   const profile = stringField(googleAuthRaw, 'profile') || 'default';
   const explicitMode = stringField(googleAuthRaw, 'mode');
@@ -107,6 +129,13 @@ export function normalizeConfig(raw: unknown, configPath?: string): AppConfig {
       debounceMs: numberField(watcherRaw, 'debounceMs') ?? DEFAULT_WATCHER.debounceMs,
       stabilityMs: numberField(watcherRaw, 'stabilityMs') ?? DEFAULT_WATCHER.stabilityMs,
       pollIntervalMs: numberField(watcherRaw, 'pollIntervalMs') ?? DEFAULT_WATCHER.pollIntervalMs
+    },
+    calendar: {
+      calendarId: stringField(calendarRaw, 'calendarId') || 'primary'
+    },
+    uploadLog: {
+      localPath: path.resolve(expandHome(uploadLogLocalPath)),
+      driveFileName: stringField(uploadLogRaw, 'driveFileName') || 'fly-video-upload-log.csv'
     }
   };
 }

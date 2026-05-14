@@ -1,0 +1,9 @@
+/Users/ronaldosmacbookpro/JAirvis/Codex/FLY_VideoAutomation/apps/control-plane-shell/src-tauri/target/release/deps/alloc_stdlib-aff9d16fedda2c49.d: /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloc-stdlib-0.2.2/src/lib.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloc-stdlib-0.2.2/src/heap_alloc.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloc-stdlib-0.2.2/src/std_alloc.rs
+
+/Users/ronaldosmacbookpro/JAirvis/Codex/FLY_VideoAutomation/apps/control-plane-shell/src-tauri/target/release/deps/liballoc_stdlib-aff9d16fedda2c49.rlib: /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloc-stdlib-0.2.2/src/lib.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloc-stdlib-0.2.2/src/heap_alloc.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloc-stdlib-0.2.2/src/std_alloc.rs
+
+/Users/ronaldosmacbookpro/JAirvis/Codex/FLY_VideoAutomation/apps/control-plane-shell/src-tauri/target/release/deps/liballoc_stdlib-aff9d16fedda2c49.rmeta: /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloc-stdlib-0.2.2/src/lib.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloc-stdlib-0.2.2/src/heap_alloc.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloc-stdlib-0.2.2/src/std_alloc.rs
+
+/Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloc-stdlib-0.2.2/src/lib.rs:
+/Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloc-stdlib-0.2.2/src/heap_alloc.rs:
+/Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloc-stdlib-0.2.2/src/std_alloc.rs:

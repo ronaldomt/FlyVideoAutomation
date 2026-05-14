@@ -10,6 +10,13 @@
   },
   "ffmpegPath": "ffmpeg",
   "statePath": "/Users/operator/FlyVideoImports/.fly-video-state.json",
+  "calendar": {
+    "calendarId": "primary"
+  },
+  "uploadLog": {
+    "localPath": "/Users/operator/FlyVideoImports/fly-video-upload-log.csv",
+    "driveFileName": "fly-video-upload-log.csv"
+  },
   "watcher": {
     "mountRoots": ["/Volumes"],
     "debounceMs": 1500,

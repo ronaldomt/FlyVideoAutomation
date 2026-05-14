@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FLY Video Control Plane",
+  "version": "0.1.0",
+  "identifier": "com.jairvis.fly-video-control-plane",
+  "build": {
+    "beforeDevCommand": "npm --prefix ../control-plane-web run dev",
+    "beforeBuildCommand": "npm --prefix ../control-plane-web run build",
+    "frontendDist": "../../control-plane-web/dist",
+    "devUrl": "http://127.0.0.1:5173"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "FLY Video Control Plane",
+        "width": 1280,
+        "height": 860,
+        "minWidth": 980,
+        "minHeight": 680,
+        "url": "index.html"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "dmg",
+      "msi",
+      "app"
+    ],
+    "resources": [],
+    "externalBin": []
+  }
+}

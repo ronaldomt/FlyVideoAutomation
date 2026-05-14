@@ -21,6 +21,8 @@ export function testConfig(importRoot: string, statePath = path.join(importRoot,
     googleAuth: { mode: 'service_account', profile: 'test' },
     ffmpegPath: 'ffmpeg',
     statePath,
-    watcher: { mountRoots: [importRoot], debounceMs: 1, stabilityMs: 1, pollIntervalMs: 1 }
+    watcher: { mountRoots: [importRoot], debounceMs: 1, stabilityMs: 1, pollIntervalMs: 1 },
+    calendar: { calendarId: 'primary' },
+    uploadLog: { localPath: path.join(importRoot, 'fly-video-upload-log.csv'), driveFileName: 'fly-video-upload-log.csv' }
   };
 }

@@ -1,4 +1,5 @@
 import type { Processor } from '../core/processor.js';
+import type { ProcessSourceOptions } from '../core/processor.js';
 import type { Logger } from '../logging/logger.js';
 import { noopLogger } from '../logging/logger.js';
 import type { SourceDetector } from './source-detector.js';
@@ -8,6 +9,7 @@ import { NoopNotifier } from './notifications.js';
 export interface WatchCoordinatorOptions {
   detector: SourceDetector;
   processor: Pick<Processor, 'processSource'>;
+  prepareProcessOptions?: () => Promise<ProcessSourceOptions | null>;
   debounceMs: number;
   logger?: Logger;
   notifier?: Notifier;
@@ -48,7 +50,14 @@ export class WatchCoordinator {
     this.processing.add(source.id);
     try {
       this.logger.info('Media source detected; starting processor', { source: source.label });
-      await this.options.processor.processSource(source);
+      const processOptions = this.options.prepareProcessOptions ? await this.options.prepareProcessOptions() : {};
+      if (!processOptions) {
+        this.logger.warn('Customer selection cancelled; processing stopped before copy');
+        return;
+      }
+      await this.options.processor.processSource(source, processOptions);
+    } catch (error) {
+      this.logger.error('Watcher processing failed before completion', { error: error instanceof Error ? error.message : String(error) });
     } finally {
       this.processing.delete(source.id);
     }

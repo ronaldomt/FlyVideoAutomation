@@ -14,7 +14,9 @@
     "start": "node dist/src/cli/index.js",
     "doctor": "npm run build --silent && node dist/src/cli/index.js doctor",
     "prestart": "npm run build --silent",
-    "dev": "tsx src/cli/index.ts"
+    "dev": "tsx src/cli/index.ts",
+    "package:control-plane": "node scripts/package-control-plane.mjs",
+    "check:control-plane-package": "node scripts/check-control-plane-package.mjs"
   },
   "dependencies": {
     "chokidar": "^4.0.3",

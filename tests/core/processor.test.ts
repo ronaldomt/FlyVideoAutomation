@@ -5,6 +5,7 @@ import { Processor } from '../../src/core/processor.js';
 import { Ledger, createEmptyLedger } from '../../src/core/ledger.js';
 import { FileStore } from '../../src/state/file-store.js';
 import { createSourceVideo, type MediaSource } from '../../src/core/source.js';
+import { prepareCustomerJob } from '../../src/core/customer-job.js';
 import { tempDir, testConfig, writeVideo } from '../test-utils.js';
 import { FakeDriveClient } from '../../src/test-support/fake-drive.js';
 import { GoogleDriveWorkflow } from '../../src/drive/workflow.js';
@@ -55,6 +56,22 @@ describe('Processor', () => {
     const job = await new Processor({ config: testConfig(importRoot), ledger, extractor: { extractJob: async () => { throw new Error('ffmpeg failed'); } } as any }).processSource(await source(card));
     expect(job?.status).toBe('failed_needs_review');
     expect(job?.videos.length).toBeGreaterThan(0);
+  });
+
+  it('uses customer context to create TD customer FOTOS and VIDEOS folders', async () => {
+    const card = await tempDir();
+    await writeVideo(path.join(card, 'DCIM', '100', 'A.MP4'), 'A');
+    await writeVideo(path.join(card, 'DCIM', '100', 'B.MP4'), 'B');
+    const importRoot = await tempDir();
+    const config = testConfig(importRoot);
+    const ledger = new Ledger(new FileStore(path.join(importRoot, 'state.json'), createEmptyLedger));
+    const prepared = prepareCustomerJob(config, { customerName: 'Maria Silva', operatingDate: new Date('2026-05-11T12:00:00Z') });
+    const job = await new Processor({ config, ledger, extractor: { extractJob: async (request: any) => {
+      expect(request.outputDir).toBe(path.join(importRoot, 'TD_Maria Silva', 'FOTOS'));
+      return [];
+    } } as any }).processSource(await source(card), prepared);
+    expect(job?.localJobPath).toBe(path.join(importRoot, 'TD_Maria Silva'));
+    expect(job?.videos.every((video) => video.localPath.includes(`${path.sep}VIDEOS${path.sep}`))).toBe(true);
   });
 
   it('does not mark partially copied videos as imported when copy fails mid-job', async () => {

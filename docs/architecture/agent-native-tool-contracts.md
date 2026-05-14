@@ -11,23 +11,26 @@ Agents may read and explain these facts, but must not invent or override them:
 - local import root
 - Drive root folder ID
 - detected source count and selected source
+- Calendar customer choices and selected customer
 - ledger job status
 - imported fingerprints
 - local job folder presence
 - frame extraction result
 - Drive upload result
 - public-link sharing verification result
+- CSV upload log local/sync status
 
 ## Risky gates requiring deterministic verification
 
 AI must not bypass these gates:
 
 1. **Source selection:** if multiple valid sources exist, deterministic detection pauses; the operator must choose.
-2. **Duplicate import state:** imported fingerprints in the ledger decide whether a video is new.
-3. **Local copy before extraction/upload:** processor state must show copied local files.
-4. **Job completion:** completion requires copy, extraction, upload, public share, and verification.
-5. **Retry readiness:** retry requires preserved local job files and auth readiness.
-6. **Future card wipe readiness:** wipe can only be considered after verified complete state and an explicit operator gate.
+2. **Customer selection:** Calendar-derived customer options are advisory until the operator selects one; the selected customer is persisted before copy.
+3. **Duplicate import state:** imported fingerprints in the ledger decide whether a video is new.
+4. **Local copy before extraction/upload:** processor state must show copied local files.
+5. **Job completion:** completion requires copy, extraction, upload, public share, and verification.
+6. **Retry readiness:** retry requires preserved local job files and auth readiness.
+7. **Future card wipe readiness:** wipe can only be considered after verified complete state and an explicit operator gate.
 
 ## AI-appropriate tasks
 

@@ -5,12 +5,13 @@ import { doctorCommand } from './commands/doctor.js';
 import { processCommand } from './commands/process.js';
 import { retryCommand } from './commands/retry.js';
 import { watchCommand } from './commands/watch.js';
+import { startControlPlaneBackend } from '../control-plane/runtime/control-plane-backend.js';
 
 export async function runCli(argv = process.argv.slice(2)): Promise<number> {
   const logger = new ConsoleLogger();
   const [command, ...args] = argv;
   if (!command || command === '--help' || command === '-h') {
-    logger.info('Usage: fly-video <auth|doctor|process|watch|retry> [--config config.json]');
+    logger.info('Usage: fly-video <auth|doctor|process|watch|retry|control-plane> [--config config.json]');
     return 0;
   }
   if (command === 'auth' || command === 'login') return authCommand(args, { configPath: readOption(args, '--config'), logger });
@@ -18,6 +19,10 @@ export async function runCli(argv = process.argv.slice(2)): Promise<number> {
   if (command === 'process') return processCommand(args, { logger });
   if (command === 'retry') return retryCommand(args, { logger });
   if (command === 'watch') return watchCommand(args, { logger });
+  if (command === 'control-plane') {
+    await startControlPlaneBackend({ configPath: readOption(args, '--config'), logger });
+    return new Promise(() => undefined);
+  }
   logger.error(`Unknown command: ${command}`);
   return 1;
 }

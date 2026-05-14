@@ -2,6 +2,15 @@
 
 Use this before real dropzone usage.
 
+
+## Standalone UI hardware smoke
+
+The current operator-facing validation path is UI-first. For packaged-app physical SD/GoPro validation, use:
+
+- `docs/runbooks/physical-sd-gopro-ui-smoke.md`
+
+The CLI smoke sections below remain useful for deterministic runtime debugging, but they are not enough to sign off the no-CLI control plane objective.
+
 ## 1. Auth and doctor
 
 Configure OAuth first for personal My Drive:
@@ -23,12 +32,14 @@ npm run start -- process --source /tmp/fly-card
 
 Expected result:
 
-- One local job folder appears under `localImportRoot`.
-- The MP4 is copied before frames are extracted.
-- JPG files named like `001_GX010001_frame_000001.jpg` appear in the same job folder.
-- A `TANDEM dd/mm/yyyy` folder exists under the configured Drive root.
-- The job folder is uploaded by the OAuth Google user.
+- The command lists Calendar customer choices for the jump day and waits for an operator selection.
+- One local customer folder appears under `localImportRoot`, named `TD_<CUSTOMER NAME>`.
+- The MP4 is copied into `TD_<CUSTOMER NAME>/VIDEOS` before frames are extracted.
+- JPG files named like `001_GX010001_frame_000001.jpg` appear under `TD_<CUSTOMER NAME>/FOTOS`.
+- `YYYY/##-MON/TANDEM dd/mm/yyyy/TD_<CUSTOMER NAME>/FOTOS|VIDEOS` exists under the configured Drive root.
+- The media files are uploaded by the OAuth Google user into the matching Drive `FOTOS` and `VIDEOS` folders.
 - Public-link sharing is verified before the ledger marks it complete.
+- `fly-video-upload-log.csv` is updated locally and synced to the Drive root.
 
 ## 3. Multiple-source pause
 

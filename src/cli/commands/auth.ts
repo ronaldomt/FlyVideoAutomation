@@ -1,7 +1,7 @@
 import type { AppConfig } from '../../config/config.js';
 import { loadConfig } from '../../config/config.js';
 import type { Logger } from '../../logging/logger.js';
-import { DRIVE_SCOPE, GoogleOAuthProvider, OAuthLoginRequiredError, assertOAuthReady, isUsableOAuthToken, readOAuthClientSecrets, readOAuthToken, type OAuthProvider, promptForOAuthCode, writeOAuthToken } from '../../drive/oauth.js';
+import { GOOGLE_OAUTH_SCOPES, GoogleOAuthProvider, OAuthLoginRequiredError, isUsableOAuthToken, readOAuthClientSecrets, readOAuthToken, type OAuthProvider, promptForOAuthCode, writeOAuthToken } from '../../drive/oauth.js';
 import { readOption } from './process.js';
 
 export interface AuthCommandDeps {
@@ -33,7 +33,7 @@ export async function authCommand(args: string[], deps: AuthCommandDeps): Promis
 
   try {
     const existing = await readOAuthToken(config.googleAuth.tokenPath);
-    if (isUsableOAuthToken(existing)) {
+    if (isUsableOAuthToken(existing, GOOGLE_OAUTH_SCOPES)) {
       deps.logger.info('OAuth already authenticated', { tokenPath: config.googleAuth.tokenPath });
       return 0;
     }
@@ -44,7 +44,7 @@ export async function authCommand(args: string[], deps: AuthCommandDeps): Promis
   try {
     const provider = deps.provider ?? new GoogleOAuthProvider();
     const secrets = await readOAuthClientSecrets(config.googleAuth.clientCredentialsPath);
-    const authUrl = await provider.generateAuthUrl(secrets, [DRIVE_SCOPE]);
+    const authUrl = await provider.generateAuthUrl(secrets, [...GOOGLE_OAUTH_SCOPES]);
     deps.logger.info('OAuth browser authorization required');
     const code = await (deps.promptForCode ?? promptForOAuthCode)(authUrl);
     const token = await provider.exchangeCode(secrets, code);

@@ -15,6 +15,8 @@ describe('config and CLI commands', () => {
     expect(config.driveRootFolderId).toBe('abc123DEF456');
     expect(config.timezone).toBe('America/Sao_Paulo');
     expect(config.ffmpegPath).toBe('/opt/ffmpeg');
+    expect(config.calendar.calendarId).toBe('primary');
+    expect(config.uploadLog.driveFileName).toBe('fly-video-upload-log.csv');
   });
 
   it('doctor reports missing config without trying to process media', async () => {
@@ -36,9 +38,50 @@ describe('config and CLI commands', () => {
     const logger = new MemoryLogger();
     let called = 0;
     const detector = { detectSources: async () => ({ kind: 'one', sources: [{ id: 's1', rootPath: '/source', label: 'source', mediaFolders: [], videos: [] }], issues: [] }) };
-    const code = await processCommand([], { logger, detector, processor: { processSource: async () => { called += 1; return null; } } as any, config: normalizeConfig({ localImportRoot: await tempDir(), driveRootFolder: 'rootFolderId12345' }) });
+    const code = await processCommand([], {
+      logger,
+      detector,
+      processor: { processSource: async (_source: any, options: any) => { called += 1; expect(options.customer.customerName).toBe('Maria Silva'); return null; } } as any,
+      config: normalizeConfig({ localImportRoot: await tempDir(), driveRootFolder: 'rootFolderId12345' }),
+      calendar: { listEventsForDay: async () => [{ id: 'evt-1', summary: 'Maria Silva - WhatsApp - HC', start: { dateTime: '2026-05-11T09:00:00-03:00' } }] },
+      selector: { selectCustomer: async (choices) => choices[0] }
+    });
     expect(code).toBe(0);
     expect(called).toBe(1);
+  });
+
+  it('stops before processing when no Calendar customer choices exist', async () => {
+    const logger = new MemoryLogger();
+    let called = 0;
+    const detector = { detectSources: async () => ({ kind: 'one', sources: [{ id: 's1', rootPath: '/source', label: 'source', mediaFolders: [], videos: [] }], issues: [] }) };
+    const code = await processCommand([], {
+      logger,
+      detector,
+      processor: { processSource: async () => { called += 1; return null; } } as any,
+      config: normalizeConfig({ localImportRoot: await tempDir(), driveRootFolder: 'rootFolderId12345' }),
+      calendar: { listEventsForDay: async () => [] },
+      selector: { selectCustomer: async () => { throw new Error('should not select'); } }
+    });
+    expect(code).toBe(2);
+    expect(called).toBe(0);
+    expect(logger.contains('warn', 'No Calendar customer events')).toBe(true);
+  });
+
+  it('stops before processing when the operator cancels customer selection', async () => {
+    const logger = new MemoryLogger();
+    let called = 0;
+    const detector = { detectSources: async () => ({ kind: 'one', sources: [{ id: 's1', rootPath: '/source', label: 'source', mediaFolders: [], videos: [] }], issues: [] }) };
+    const code = await processCommand([], {
+      logger,
+      detector,
+      processor: { processSource: async () => { called += 1; return null; } } as any,
+      config: normalizeConfig({ localImportRoot: await tempDir(), driveRootFolder: 'rootFolderId12345' }),
+      calendar: { listEventsForDay: async () => [{ id: 'evt-1', summary: 'Maria Silva' }] },
+      selector: { selectCustomer: async () => null }
+    });
+    expect(code).toBe(2);
+    expect(called).toBe(0);
+    expect(logger.contains('warn', 'Customer selection cancelled')).toBe(true);
   });
 });
 

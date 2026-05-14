@@ -43,6 +43,17 @@ export class FakeDriveClient implements DriveClient {
     return file;
   }
 
+  async updateFile(fileId: string, body: Readable, mimeType?: string): Promise<DriveFile> {
+    const existing = this.files.get(fileId);
+    if (!existing) throw new Error(`Unknown fake Drive file ${fileId}`);
+    const chunks: Buffer[] = [];
+    for await (const chunk of body) chunks.push(Buffer.from(chunk));
+    const updated = { ...existing, mimeType: mimeType ?? existing.mimeType, content: Buffer.concat(chunks) };
+    this.files.set(fileId, updated);
+    this.uploadedFiles.push(existing.name);
+    return updated;
+  }
+
   async createAnyoneReaderPermission(fileId: string): Promise<void> {
     const file = this.files.get(fileId);
     if (!file) throw new Error(`Unknown fake Drive file ${fileId}`);

@@ -1,0 +1,127 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: FLY
+      - generic [ref=e7]: Video Control Plane
+    - generic [ref=e9]: 127.0.0.1:8787
+    - generic [ref=e10]:
+      - generic [ref=e11]: Drive
+      - generic [ref=e13]: Detection · Off
+      - generic [ref=e15]:
+        - text: Runtime
+        - generic [ref=e17]: v0.1.0
+  - generic [ref=e18]:
+    - complementary [ref=e19]:
+      - generic [ref=e20]:
+        - generic [ref=e21]: Navigation
+        - link "Setup & Auth !" [ref=e22] [cursor=pointer]:
+          - /url: "#setup"
+          - generic [ref=e25]: Setup & Auth
+          - generic [ref=e26]: "!"
+        - link "Media Detection Off" [ref=e27] [cursor=pointer]:
+          - /url: "#media-detection"
+          - generic [ref=e30]: Media Detection
+          - generic [ref=e31]: "Off"
+        - link "Upload Queue" [ref=e32] [cursor=pointer]:
+          - /url: "#queue"
+          - generic [ref=e35]: Upload Queue
+        - link "Job History 0" [ref=e36] [cursor=pointer]:
+          - /url: "#job-history"
+          - generic [ref=e39]: Job History
+          - generic [ref=e40]: "0"
+        - link "Wipe Eligibility" [ref=e41] [cursor=pointer]:
+          - /url: "#wipe-eligibility"
+          - generic [ref=e44]: Wipe Eligibility
+        - link "Settings" [ref=e45] [cursor=pointer]:
+          - /url: "#settings"
+          - generic [ref=e48]: Settings
+      - generic [ref=e49]:
+        - generic [ref=e50]: Runtime
+        - generic [ref=e51]:
+          - generic [ref=e52]: Status
+          - generic [ref=e53]: unknown
+        - generic [ref=e55]:
+          - generic [ref=e56]: Uptime
+          - generic [ref=e57]: 0m 0s
+        - generic [ref=e58]:
+          - generic [ref=e59]: Jobs today
+          - generic [ref=e60]: "0"
+      - generic [ref=e61]: FLY Video · v0.1.0 · 127.0.0.1:8787
+    - main [ref=e62]:
+      - generic [ref=e63]:
+        - generic [ref=e64]:
+          - generic [ref=e65]: Setup & Auth
+          - generic [ref=e66]: Needs setup
+        - generic [ref=e68]:
+          - generic [ref=e69]:
+            - generic [ref=e70]: Google Drive
+            - generic [ref=e71]: Disconnected
+            - generic [ref=e73]: service_account
+          - generic [ref=e74]:
+            - generic [ref=e75]: Credential path
+            - generic [ref=e76]: not configured
+          - generic [ref=e77]:
+            - generic [ref=e78]: Action required
+            - generic [ref=e79]: credentials_missing
+          - button "Show auth command" [ref=e81] [cursor=pointer]
+          - generic [ref=e83]: Readiness
+      - generic [ref=e84]:
+        - generic [ref=e85]:
+          - generic [ref=e86]: Media Detection
+          - generic [ref=e87]: "Off"
+        - generic [ref=e90]:
+          - switch [ref=e91] [cursor=pointer]
+          - generic [ref=e93]:
+            - generic [ref=e94]: Start watching for media
+            - generic [ref=e95]: Turn on to begin detecting media.
+      - generic [ref=e96]:
+        - generic [ref=e97]:
+          - generic [ref=e98]: Background Upload Queue
+          - generic [ref=e99]: Idle
+        - generic [ref=e102]: No jobs queued. Uploads run one at a time.
+      - generic [ref=e103]:
+        - generic [ref=e104]:
+          - generic [ref=e105]: Job History
+          - generic [ref=e106]: right-click for details · double-click failed to retry
+        - generic [ref=e108]: No jobs recorded yet.
+      - generic [ref=e109]:
+        - generic [ref=e110]:
+          - generic [ref=e111]: Wipe Eligibility
+          - generic [ref=e112]: None eligible
+        - generic [ref=e113]:
+          - generic [ref=e114]: ⚠ Destructive wipe is not performed by this UI. This panel only asks the deterministic backend to verify whether local files are safe.
+          - generic [ref=e115]: No jobs ready for wipe verification.
+      - generic [ref=e116]:
+        - generic [ref=e118]: Settings & Configuration
+        - generic [ref=e119]:
+          - generic [ref=e120]:
+            - generic [ref=e121]: Local import root
+            - textbox [ref=e122]
+          - generic [ref=e123]:
+            - generic [ref=e124]: Drive root folder
+            - textbox [ref=e125]
+          - generic [ref=e126]:
+            - generic [ref=e127]: Timezone
+            - textbox [ref=e128]: America/Sao_Paulo
+          - generic [ref=e129]:
+            - button "Save configuration" [ref=e130] [cursor=pointer]
+            - button "Reset" [ref=e131] [cursor=pointer]
+          - generic [ref=e133]: System
+          - generic [ref=e134]:
+            - generic [ref=e135]: API origin
+            - generic [ref=e136]: http://127.0.0.1:8787
+          - generic [ref=e137]:
+            - generic [ref=e138]: Runtime
+            - generic [ref=e139]: v0.1.0
+          - generic [ref=e140]:
+            - generic [ref=e141]: Platform
+            - generic [ref=e142]: MacIntel
+          - generic [ref=e143]:
+            - generic [ref=e144]: Runtime status
+            - generic [ref=e145]: unknown
+          - generic [ref=e147]:
+            - generic [ref=e148]: Uptime
+            - generic [ref=e149]: 0m 0s
+          - generic [ref=e150]:
+            - generic [ref=e151]: Detection
+            - generic [ref=e152]: Not available

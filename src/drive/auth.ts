@@ -1,6 +1,6 @@
 import type { AppConfig } from '../config/config.js';
 import { DRIVE_FOLDER_MIME, type DriveClient, type DriveFile } from './drive-client.js';
-import { OAuthLoginRequiredError, readOAuthClientSecrets, readOAuthToken } from './oauth.js';
+import { GOOGLE_OAUTH_SCOPES, OAuthLoginRequiredError, readOAuthClientSecrets, readOAuthToken } from './oauth.js';
 
 export class UnknownGoogleAuthModeError extends Error {
   constructor(mode: string) {
@@ -14,7 +14,7 @@ export async function createGoogleApiAuth(config: AppConfig): Promise<any> {
     const { GoogleAuth } = await import('google-auth-library');
     return new GoogleAuth({
       keyFile: config.googleAuth.credentialsPath,
-      scopes: ['https://www.googleapis.com/auth/drive']
+      scopes: [...GOOGLE_OAUTH_SCOPES]
     });
   }
 
@@ -53,6 +53,15 @@ export async function createGoogleDriveClient(config: AppConfig): Promise<DriveC
     async uploadFile(name: string, parentId: string, body, mimeType = 'application/octet-stream') {
       const response = await drive.files.create({
         requestBody: { name, parents: [parentId] },
+        media: { mimeType, body },
+        fields: 'id,name,mimeType,webViewLink',
+        supportsAllDrives: true
+      });
+      return response.data as DriveFile;
+    },
+    async updateFile(fileId: string, body, mimeType = 'application/octet-stream') {
+      const response = await drive.files.update({
+        fileId,
         media: { mimeType, body },
         fields: 'id,name,mimeType,webViewLink',
         supportsAllDrives: true

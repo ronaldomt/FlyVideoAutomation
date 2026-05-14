@@ -30,6 +30,11 @@ export class Ledger {
     return data.jobs[jobId];
   }
 
+  async listJobs(): Promise<JobRecord[]> {
+    const data = await this.store.read();
+    return Object.values(data.jobs).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  }
+
   async updateJob(jobId: string, patch: Partial<JobRecord>): Promise<JobRecord> {
     const data = await this.store.read();
     const existing = data.jobs[jobId];

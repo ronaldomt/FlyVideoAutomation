@@ -17,6 +17,7 @@ Future plugin commands:
 | `/fly-logs` | structured logs and ledger failure records |
 | `/fly-repair` | doctor/status facts plus guided recovery steps |
 | `/fly-watch` | local worker/watcher install and health state |
+| `/fly-customers` | Calendar event read result for the configured jump day and selected-customer gate |
 
 ## Setup flow
 
@@ -24,18 +25,20 @@ The plugin should ask whether setup should be step-by-step or mostly automatic w
 
 - local import root
 - Drive root folder URL/ID
+- Calendar ID, defaulting to `primary`
 - timezone
 - OAuth client credentials path or service-account credentials path
 - token path outside the repo
 - FFmpeg path
 - watcher mount roots
+- local CSV upload log path and Drive log filename
 - whether to install a local runtime worker
 
 The plugin may make suggestions, but deterministic commands must verify the final facts.
 
 ## Local worker boundary
 
-The local worker/watcher is still a deterministic runtime. The plugin can install, start, stop, and inspect it, but job completion is not inferred from chat state. Completion comes from the ledger after upload and public-link sharing verification.
+The local worker/watcher is still a deterministic runtime. The plugin can install, start, stop, and inspect it, but job completion is not inferred from chat state. Completion comes from the ledger after customer selection, upload, public-link sharing verification, and CSV log update/sync attempts.
 
 ## Deferred package contents
 

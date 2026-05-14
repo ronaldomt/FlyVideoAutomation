@@ -1,0 +1,17 @@
+{
+  "name": "@fly-video/control-plane-shell",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/bootstrap.ts",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build --bundles app",
+    "preflight": "node ../../scripts/release-control-plane.mjs",
+    "test": "echo \"shell launcher is covered by root tests\"",
+    "build:release": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

@@ -1,0 +1,10 @@
+/Users/ronaldosmacbookpro/JAirvis/Codex/FLY_VideoAutomation/apps/control-plane-shell/src-tauri/target/release/deps/log-af3b617d1c51620d.d: /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/lib.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/macros.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/serde.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/__private_api.rs
+
+/Users/ronaldosmacbookpro/JAirvis/Codex/FLY_VideoAutomation/apps/control-plane-shell/src-tauri/target/release/deps/liblog-af3b617d1c51620d.rlib: /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/lib.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/macros.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/serde.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/__private_api.rs
+
+/Users/ronaldosmacbookpro/JAirvis/Codex/FLY_VideoAutomation/apps/control-plane-shell/src-tauri/target/release/deps/liblog-af3b617d1c51620d.rmeta: /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/lib.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/macros.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/serde.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/__private_api.rs
+
+/Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/lib.rs:
+/Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/macros.rs:
+/Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/serde.rs:
+/Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.29/src/__private_api.rs:

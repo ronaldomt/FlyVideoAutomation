@@ -4,6 +4,8 @@ export type JobStatus =
   | 'copied'
   | 'extracting_frames'
   | 'frames_extracted'
+  | 'local_ready'
+  | 'queued'
   | 'uploading'
   | 'uploaded'
   | 'sharing'
@@ -31,11 +33,40 @@ export interface JobFailure {
   at: string;
 }
 
+export interface SelectedCustomerEvent {
+  eventId?: string;
+  summary?: string;
+  start?: string;
+}
+
+export interface JobCustomerContext {
+  customerName: string;
+  customerFolderName: string;
+  operatingDate: string;
+  calendarEvent?: SelectedCustomerEvent;
+}
+
+export interface SourceDeletionDecision {
+  requested: boolean;
+  status: 'not_requested' | 'deleted' | 'blocked_verification_failed' | 'failed';
+  reason?: string;
+  deletedAt?: string;
+  deletedFiles?: string[];
+}
+
+export interface WipeEligibilityRecord {
+  eligible: boolean;
+  reasons: string[];
+  checkedAt: string;
+}
+
 export interface JobRecord {
   id: string;
   sourceId?: string;
   sourceRoot?: string;
   localJobPath: string;
+  localPhotosPath?: string;
+  localVideosPath?: string;
   status: JobStatus;
   createdAt: string;
   updatedAt: string;
@@ -44,6 +75,10 @@ export interface JobRecord {
   driveJobFolderId?: string;
   publicLink?: string;
   failure?: JobFailure;
+  customer?: JobCustomerContext;
+  sourceDeletion?: SourceDeletionDecision;
+  wipeEligibility?: WipeEligibilityRecord;
+  logSyncFailure?: string;
 }
 
 export interface LedgerData {

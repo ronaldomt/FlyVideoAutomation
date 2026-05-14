@@ -14,6 +14,7 @@ export interface DriveClient {
   listFiles(query: string, fields?: string): Promise<DriveFile[]>;
   createFolder(name: string, parentId: string): Promise<DriveFile>;
   uploadFile(name: string, parentId: string, body: Readable, mimeType?: string): Promise<DriveFile>;
+  updateFile(fileId: string, body: Readable, mimeType?: string): Promise<DriveFile>;
   createAnyoneReaderPermission(fileId: string): Promise<void>;
   getFile(fileId: string, fields?: string): Promise<DriveFile>;
 }

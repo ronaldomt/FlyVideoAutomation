@@ -28,7 +28,7 @@ describe('authCommand', () => {
       projectRoot,
       provider: {
         generateAuthUrl: async () => 'https://auth.test/consent',
-        exchangeCode: async (_secrets, consentCode) => ({ refresh_token: `refresh-${consentCode}` })
+        exchangeCode: async (_secrets, consentCode) => ({ refresh_token: `refresh-${consentCode}`, scope: 'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar.events.readonly' })
       },
       promptForCode: async (authUrl) => {
         expect(authUrl).toBe('https://auth.test/consent');
@@ -44,7 +44,7 @@ describe('authCommand', () => {
     const projectRoot = await tempDir();
     const config = await oauthConfig(projectRoot);
     await mkdir(path.dirname(config.googleAuth.tokenPath!), { recursive: true });
-    await writeFile(config.googleAuth.tokenPath!, JSON.stringify({ refresh_token: 'existing' }));
+    await writeFile(config.googleAuth.tokenPath!, JSON.stringify({ refresh_token: 'existing', scope: 'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar.events.readonly' }));
     const logger = new MemoryLogger();
     const code = await authCommand(['google'], { config, logger, projectRoot, provider: { generateAuthUrl: async () => { throw new Error('should not run'); }, exchangeCode: async () => ({}) } });
     expect(code).toBe(0);
@@ -86,7 +86,7 @@ it('defaults to google auth when only --config is provided', async () => {
     config,
     logger,
     projectRoot,
-    provider: { generateAuthUrl: async () => 'url', exchangeCode: async () => ({ refresh_token: 'refresh' }) },
+    provider: { generateAuthUrl: async () => 'url', exchangeCode: async () => ({ refresh_token: 'refresh', scope: 'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar.events.readonly' }) },
     promptForCode: async () => 'code'
   });
   expect(code).toBe(0);

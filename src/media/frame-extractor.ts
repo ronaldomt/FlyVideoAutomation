@@ -5,6 +5,7 @@ import { defaultProcessRunner, type ProcessRunner } from './ffmpeg.js';
 export interface ExtractFramesRequest {
   ffmpegPath: string;
   jobFolder: string;
+  outputDir?: string;
   videos: string[];
 }
 
@@ -24,13 +25,14 @@ export class FrameExtractor {
   constructor(private readonly runner: ProcessRunner = defaultProcessRunner) {}
 
   async extractJob(request: ExtractFramesRequest): Promise<ExtractedVideoFrames[]> {
-    await mkdir(request.jobFolder, { recursive: true });
+    const outputDir = request.outputDir ?? request.jobFolder;
+    await mkdir(outputDir, { recursive: true });
     const outputs: ExtractedVideoFrames[] = [];
     for (let index = 0; index < request.videos.length; index += 1) {
       const videoPath = path.resolve(request.videos[index]);
       assertInside(request.jobFolder, videoPath);
       const base = safeBaseName(videoPath, index);
-      const outputPattern = path.join(request.jobFolder, `${base}_frame_%06d.jpg`);
+      const outputPattern = path.join(outputDir, `${base}_frame_%06d.jpg`);
       const args = ['-hide_banner', '-y', '-i', videoPath, '-vf', 'fps=1', '-q:v', '2', outputPattern];
       const result = await this.runner(request.ffmpegPath, args);
       if (result.code !== 0) {

@@ -1,7 +1,7 @@
 ---
 title: "feat: Add calendar customer Drive workflow"
 type: feat
-status: active
+status: completed
 date: 2026-05-11
 origin: docs/brainstorms/2026-05-11-hybrid-plugin-calendar-customer-workflow-requirements.md
 ---
@@ -39,6 +39,9 @@ The current workflow imports and uploads media, but it still treats each job as 
 - R15. Check and create only missing Drive year, month, day, customer, `FOTOS`, or `VIDEOS` folders.
 - R16. Preserve a future frontend seam where the operator can choose the local destination folder/location without editing source files.
 - R17. Until a frontend exists, allow the local parent folder to continue coming from guided setup/configuration while keeping behavior UI-compatible.
+- R18. Maintain a local CSV upload log that records at least upload date, customer name, Google Drive folder link, and upload status.
+- R19. Upload or update the CSV log file in the configured Google Drive root folder every time the log changes.
+- R20. The upload status values must include at least `not uploaded`, `uploaded`, and `failed`.
 
 **Origin actors:** A1 Dropzone operator, A2 Local worker/plugin runtime, A3 AI/control-plane assistant, A4 Google Calendar, A5 Google Drive.
 **Origin flows:** F1 Customer-assisted media import, F2 Local customer folder creation, F3 Google Drive hierarchy creation and upload, F4 Future UI local folder selection.
@@ -79,7 +82,7 @@ The current workflow imports and uploads media, but it still treats each job as 
 - `src/core/paths.ts` already centralizes local file-name safety and is the right place to add customer/job folder naming helpers.
 - `src/media/frame-extractor.ts` already outputs JPGs at `fps=1`; it should accept a photo output directory rather than assuming the job root.
 - `src/cli/commands/process.ts`, `src/cli/commands/watch.ts`, and `src/cli/commands/retry.ts` follow dependency-injection patterns in tests, which should be preserved for Calendar and operator-selection seams.
-- `src/test-support/fake-drive.ts` supports folder lookup/creation and can be extended to assert hierarchy reuse and duplicate-folder handling.
+- `src/test-support/fake-drive.ts` supports folder lookup/creation and can be extended to assert hierarchy reuse, duplicate-folder handling, and log-file create/update behavior.
 
 ### Institutional Learnings
 
@@ -92,6 +95,7 @@ The current workflow imports and uploads media, but it still treats each job as 
 - Google Calendar `events.list` supports `calendarId`, `timeMin`, `timeMax`, `timeZone`, `singleEvents`, `orderBy`, pagination, and read-only Calendar scopes for retrieving jump-day events: [Events: list](https://developers.google.com/workspace/calendar/api/v3/reference/events/list).
 - Google Drive folders are files with MIME type `application/vnd.google-apps.folder`, created through `files.create` with folder MIME type and name: [Create and populate folders](https://developers.google.com/workspace/drive/api/guides/folder).
 - Google Drive `files.list` supports searching/listing files and returning specific fields, which fits conservative parent/name/mime folder lookup before creation: [Search for files and folders](https://developers.google.com/workspace/drive/api/guides/search-files).
+- Google Drive file content can be uploaded on create or update, and existing files should be updated with `files.update`/PATCH semantics rather than creating duplicates: [Upload file data](https://developers.google.com/drive/api/guides/manage-uploads), [files.update](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/update).
 - Google OAuth scopes include broad Drive scope and Calendar event read scopes; this workflow likely needs Drive write/share access plus Calendar read access: [OAuth 2.0 Scopes for Google APIs](https://developers.google.com/identity/protocols/oauth2/scopes).
 - The existing `googleapis` Node client is official, supports OAuth/auth in the same package already used by this repo, and is appropriate to extend rather than adding a second Google client stack: [Google APIs Node.js Client](https://googleapis.dev/nodejs/googleapis/latest/index.html).
 
@@ -108,6 +112,8 @@ The current workflow imports and uploads media, but it still treats each job as 
 - Make Drive hierarchy resolution idempotent and conservative: find-or-create each path segment under its immediate parent, and surface duplicate same-name folders under one parent as a review-needed condition instead of guessing.
 - Preserve public-link sharing verification at the customer folder level: the customer folder is the share target because it contains both `FOTOS` and `VIDEOS`.
 - Keep future UI support as an input boundary, not a UI implementation: CLI/config can provide the local destination now, while a later frontend can call the same preparation seam.
+- Add a simple CSV upload log before a heavier logging system: CSV is enough for operator visibility and Drive sharing today, while keeping a later database/dashboard optional.
+- Treat log sync as best-effort but visible: log failures should not make a successfully uploaded customer folder look failed, but they must be reported and retryable because the Drive root log is an operational record.
 
 ---
 
@@ -119,6 +125,7 @@ The current workflow imports and uploads media, but it still treats each job as 
 - Calendar parsing baseline: extract an operator-facing name from the event summary/title first, preserve raw event context for display, and fall back to the full visible event summary when separators are inconsistent.
 - Duplicate Drive folder names: because the origin requires checking existing structure and avoiding accidental duplicates, same-name folders under the same parent should be treated as ambiguous rather than silently choosing one.
 - Future local folder UI seam: model local destination as an explicit job-preparation input/config value now, so a UI can supply it later.
+- Upload log format: start with a local CSV file because the operator needs a simple auditable list before a dashboard exists.
 
 ### Deferred to Implementation
 
@@ -126,6 +133,7 @@ The current workflow imports and uploads media, but it still treats each job as 
 - Exact terminal prompt UX: choose the simplest readable list format during implementation while keeping selection injectable/testable.
 - Exact same-name customer collision handling: if two distinct events produce the same customer folder name on the same day, implementation should expose enough event context for the operator and avoid destructive merging.
 - Exact JSON/status output additions: add only what is necessary to make this workflow observable now; broader plugin command contracts can follow the existing architecture docs later.
+- Exact CSV filename and local path: choose clear defaults during implementation, with config override only if needed.
 
 ---
 
@@ -145,6 +153,8 @@ flowchart TD
   H --> I["Resolve Drive YYYY / month / TANDEM day / customer / FOTOS / VIDEOS"]
   I --> J["Upload videos and photos to matching folders"]
   J --> K["Share customer folder and verify public link"]
+  K --> M["Append/update local CSV upload log"]
+  M --> N["Sync CSV log to Drive root"]
   K --> L["Mark job complete"]
 ```
 
@@ -157,7 +167,8 @@ flowchart TB
   U3 --> U6["U6 Drive hierarchy upload"]
   U4 --> U6
   U5 --> U4
-  U6 --> U7["U7 Docs and operator runbooks"]
+  U6 --> U8["U8 CSV upload log and Drive sync"]
+  U8 --> U7["U7 Docs and operator runbooks"]
 ```
 
 ---
@@ -424,13 +435,63 @@ flowchart TB
 
 ---
 
+
+### U8. Local CSV upload log and Drive-root sync
+
+**Goal:** Add a simple operational log that records each customer upload locally as CSV and keeps a copy updated in the configured Google Drive root folder.
+
+**Requirements:** R18, R19, R20; supports F3 and origin success criteria
+
+**Dependencies:** U3, U6
+
+**Files:**
+- Create: `src/logging/upload-log.ts`
+- Modify: `src/config/config.ts`
+- Modify: `src/config/config.example.json`
+- Modify: `src/drive/drive-client.ts`
+- Modify: `src/drive/workflow.ts`
+- Modify: `src/core/processor.ts`
+- Modify: `src/test-support/fake-drive.ts`
+- Test: `tests/logging/upload-log.test.ts`
+- Test: `tests/drive/uploader.test.ts`
+- Test: `tests/core/processor.test.ts`
+
+**Approach:**
+- Add a local CSV upload log with required columns for upload date, customer name, Google Drive customer folder link, and upload status.
+- Use status values that include `not uploaded`, `uploaded`, and `failed`; add optional columns only if they materially help retry/troubleshooting, such as job ID or failure message.
+- Write or update the local CSV at each meaningful upload state transition: before upload starts (`not uploaded`), after verified public link (`uploaded`), and after upload/share failure (`failed`).
+- Sync the current CSV file to the configured Drive root folder after each local update. Use Drive file lookup by parent/name/mime and update the existing CSV file when present rather than creating duplicates.
+- Keep customer upload success separate from log-sync success: a completed customer upload should remain complete if the CSV sync fails, but the log-sync failure must be visible in logs/status and retryable.
+- Keep the initial format flat CSV rather than introducing a database or dashboard storage layer.
+
+**Execution note:** Implement CSV read/write tests before wiring into Drive sync so log formatting stays stable and easy to inspect manually.
+
+**Patterns to follow:**
+- Existing `src/logging/logger.ts` for operational messaging.
+- Existing `DriveUploader` and fake Drive patterns for create/upload behavior.
+- `src/state/file-store.ts` style for durable local file writes.
+
+**Test scenarios:**
+- Happy path: a new job writes a `not uploaded` row with customer name before Drive upload begins.
+- Happy path: after upload/share verification succeeds, the same job row is updated to `uploaded` with upload date and Google Drive customer folder link.
+- Error path: when upload or sharing fails, the row is updated to `failed` and preserves enough customer/job context to troubleshoot.
+- Integration: each local CSV update attempts to sync the CSV into the Drive root folder.
+- Integration: when the Drive root already contains the CSV log file, sync updates that file instead of creating a duplicate.
+- Edge case: CSV values with commas, quotes, or newlines in customer names or messages are escaped correctly.
+- Error path: Drive log-sync failure is reported without changing a successfully uploaded customer folder back to failed.
+
+**Verification:**
+- Tests prove the CSV can be opened as a normal comma-separated file, status transitions are reflected correctly, and Drive root sync creates/updates one log file.
+
+---
+
 ### U7. Operator docs, status, and plan-compatible smoke checks
 
 **Goal:** Update docs and operator guidance so the new Calendar/customer workflow can be configured, tested, and later driven by plugin/UI surfaces.
 
-**Requirements:** R10, R16, R17; supports all origin success criteria
+**Requirements:** R10, R16, R17, R18, R19, R20; supports all origin success criteria
 
-**Dependencies:** U1, U5, U6
+**Dependencies:** U1, U5, U6, U8
 
 **Files:**
 - Modify: `README.md`
@@ -445,7 +506,8 @@ flowchart TB
 - Document the new required OAuth consent/scope expectation for Drive plus Calendar access.
 - Document the configured Drive root behavior and the resulting `YYYY/##-MON/TANDEM dd/mm/yyyy/TD_<CUSTOMER NAME>/FOTOS|VIDEOS` structure.
 - Update smoke-test guidance to include a fake source plus fake or manual Calendar/customer-selection path.
-- Update troubleshooting guidance for no Calendar events, ambiguous Drive folders, missing Calendar scope, and operator-cancelled selection.
+- Update troubleshooting guidance for no Calendar events, ambiguous Drive folders, missing Calendar scope, operator-cancelled selection, failed uploads, and failed CSV log sync.
+- Document the local CSV upload log location, required columns, status meanings, and Drive-root copy behavior.
 - Update architecture docs only where they need to mention the new deterministic gate: customer selection is confirmed operator input and must be persisted before processing/upload.
 
 **Patterns to follow:**
@@ -463,8 +525,8 @@ flowchart TB
 ## System-Wide Impact
 
 - **Interaction graph:** `process` and `watch` gain a new pre-processing gate: source detection -> Calendar retrieval -> operator selection -> processor. `retry` should not depend on Calendar once customer context is persisted.
-- **Error propagation:** Calendar errors, no choices, operator cancellation, duplicate Drive folder matches, upload failures, and sharing failures must surface as explicit non-complete states; none should be hidden as successful jobs.
-- **State lifecycle risks:** Jobs created before customer selection would be misleading. The implementation should either delay job creation until selection succeeds or persist a clearly non-processing preparation state outside the normal ledger.
+- **Error propagation:** Calendar errors, no choices, operator cancellation, duplicate Drive folder matches, upload failures, and sharing failures must surface as explicit non-complete states; none should be hidden as successful jobs. CSV log-sync failures should surface separately from customer upload success/failure.
+- **State lifecycle risks:** Jobs created before customer selection would be misleading. The implementation should either delay job creation until selection succeeds or persist a clearly non-processing preparation state outside the normal ledger. Upload log rows must stay in sync with ledger state transitions enough that operators do not see stale `not uploaded` rows after success/failure.
 - **API surface parity:** Manual `process`, watcher processing, retry, and future UI/plugin invocation should share the same customer job context contract.
 - **Integration coverage:** Tests need to prove the end-to-end handoff from selected customer to local folder structure to Drive hierarchy; isolated Calendar/parser tests are not enough.
 - **Unchanged invariants:** Duplicate import filtering remains ledger/fingerprint-driven, exactly-one-source detection remains deterministic, FFmpeg extraction remains local, and job completion still requires verified upload/share state.
@@ -482,13 +544,15 @@ flowchart TB
 | Local customer folder collisions for same customer name/day | Persist selected event context and avoid destructive overwrites; implementation should fail/review or reuse only when safe. |
 | Retry accidentally re-queries Calendar and selects a different customer | Persist selected customer/job context before copy/upload; retry reads job state only. |
 | Folder-name sanitization makes customer unrecognizable | Normalize unsafe filesystem characters but preserve readable display names in ledger/logs and folder names where possible. |
+| CSV log sync creates duplicate files in Drive root | Find by Drive root parent and expected CSV name first, then update the existing file with Drive update semantics. |
+| CSV log update fails after successful customer upload | Keep the customer job complete, report the log-sync failure separately, and make log sync retryable. |
 
 ---
 
 ## Documentation / Operational Notes
 
 - Update setup docs to tell the operator that Google OAuth must authorize both Drive upload/share and Calendar event read access.
-- Update smoke tests to include one fake customer selection path and one Drive hierarchy assertion.
+- Update smoke tests to include one fake customer selection path, one Drive hierarchy assertion, and one CSV log update/sync assertion.
 - Keep the runbooks Mac-first, but avoid wording that would make Windows support harder later.
 - Note that the future UI local-folder picker should call into the same customer job preparation/context path rather than bypassing it.
 
@@ -503,5 +567,6 @@ flowchart TB
 - Google Calendar events list: [Events: list](https://developers.google.com/workspace/calendar/api/v3/reference/events/list)
 - Google Drive folder creation: [Create and populate folders](https://developers.google.com/workspace/drive/api/guides/folder)
 - Google Drive file/folder search: [Search for files and folders](https://developers.google.com/workspace/drive/api/guides/search-files)
+- Google Drive upload/update file data: [Upload file data](https://developers.google.com/drive/api/guides/manage-uploads), [files.update](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/update)
 - Google OAuth scopes: [OAuth 2.0 Scopes for Google APIs](https://developers.google.com/identity/protocols/oauth2/scopes)
 - Google Node client: [Google APIs Node.js Client](https://googleapis.dev/nodejs/googleapis/latest/index.html)

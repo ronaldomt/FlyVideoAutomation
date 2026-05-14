@@ -15,6 +15,16 @@ describe('FrameExtractor', () => {
     expect(calls[0].args.at(-1)).toMatch(/001_GX010001_frame_%06d\.jpg$/);
   });
 
+  it('can write JPG frames to an explicit photo output folder', async () => {
+    const job = await tempDir();
+    const photos = path.join(job, 'FOTOS');
+    const video = path.join(job, 'VIDEOS', 'GX010001.mp4');
+    await writeVideo(video);
+    const calls: any[] = [];
+    await new FrameExtractor(async (command, args) => { calls.push({ command, args }); return { code: 0, stdout: '', stderr: '' }; }).extractJob({ ffmpegPath: 'ffmpeg', jobFolder: job, outputDir: photos, videos: [video] });
+    expect(calls[0].args.at(-1)).toContain(`${path.sep}FOTOS${path.sep}`);
+  });
+
   it('uses collision-safe patterns for videos sharing a base name', async () => {
     const job = await tempDir();
     expect(buildFrameOutputPattern(job, path.join(job, 'a', 'GX.MP4'), 0)).not.toBe(buildFrameOutputPattern(job, path.join(job, 'b', 'GX.MP4'), 1));

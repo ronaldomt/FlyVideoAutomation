@@ -5,6 +5,8 @@ import { stdin as input, stdout as output } from 'node:process';
 import type { GoogleAuthConfig } from '../config/config.js';
 
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
+export const CALENDAR_EVENTS_READONLY_SCOPE = 'https://www.googleapis.com/auth/calendar.events.readonly';
+export const GOOGLE_OAUTH_SCOPES = [DRIVE_SCOPE, CALENDAR_EVENTS_READONLY_SCOPE] as const;
 
 export class OAuthLoginRequiredError extends Error {
   constructor(readonly tokenPath?: string) {
@@ -77,15 +79,19 @@ export async function readOAuthToken(tokenPath: string): Promise<StoredOAuthToke
   }
 }
 
-export function isUsableOAuthToken(token: StoredOAuthToken): boolean {
-  return Boolean(token.refresh_token || token.access_token);
+export function isUsableOAuthToken(token: StoredOAuthToken, requiredScopes: readonly string[] = []): boolean {
+  if (!Boolean(token.refresh_token || token.access_token)) return false;
+  if (requiredScopes.length === 0) return true;
+  if (!token.scope) return false;
+  const granted = new Set(token.scope.split(/\s+/).filter(Boolean));
+  return requiredScopes.every((scope) => granted.has(scope));
 }
 
-export async function assertOAuthReady(config: GoogleAuthConfig): Promise<void> {
+export async function assertOAuthReady(config: GoogleAuthConfig, requiredScopes: readonly string[] = GOOGLE_OAUTH_SCOPES): Promise<void> {
   if (config.mode !== 'oauth') return;
   if (!config.tokenPath) throw new OAuthLoginRequiredError();
   const token = await readOAuthToken(config.tokenPath);
-  if (!isUsableOAuthToken(token)) throw new OAuthLoginRequiredError(config.tokenPath);
+  if (!isUsableOAuthToken(token, requiredScopes)) throw new OAuthLoginRequiredError(config.tokenPath);
 }
 
 export function assertSafeTokenPath(tokenPath: string, projectRoot = process.cwd()): void {

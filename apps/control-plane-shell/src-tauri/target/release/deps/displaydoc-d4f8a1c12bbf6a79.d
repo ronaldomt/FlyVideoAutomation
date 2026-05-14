@@ -1,0 +1,8 @@
+/Users/ronaldosmacbookpro/JAirvis/Codex/FLY_VideoAutomation/apps/control-plane-shell/src-tauri/target/release/deps/displaydoc-d4f8a1c12bbf6a79.d: /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/displaydoc-0.2.5/src/lib.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/displaydoc-0.2.5/src/attr.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/displaydoc-0.2.5/src/expand.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/displaydoc-0.2.5/src/fmt.rs
+
+/Users/ronaldosmacbookpro/JAirvis/Codex/FLY_VideoAutomation/apps/control-plane-shell/src-tauri/target/release/deps/libdisplaydoc-d4f8a1c12bbf6a79.dylib: /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/displaydoc-0.2.5/src/lib.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/displaydoc-0.2.5/src/attr.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/displaydoc-0.2.5/src/expand.rs /Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/displaydoc-0.2.5/src/fmt.rs
+
+/Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/displaydoc-0.2.5/src/lib.rs:
+/Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/displaydoc-0.2.5/src/attr.rs:
+/Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/displaydoc-0.2.5/src/expand.rs:
+/Users/ronaldosmacbookpro/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/displaydoc-0.2.5/src/fmt.rs:

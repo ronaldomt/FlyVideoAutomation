@@ -1,0 +1,4 @@
+export const CONTROL_PLANE_HOST = '127.0.0.1';
+export const CONTROL_PLANE_PORT = 8787;
+export const CONTROL_PLANE_ORIGIN = `http://${CONTROL_PLANE_HOST}:${CONTROL_PLANE_PORT}`;
+export const CONTROL_PLANE_HEALTH_URL = `${CONTROL_PLANE_ORIGIN}/health`;
